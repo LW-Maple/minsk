@@ -4,9 +4,13 @@ using System.Diagnostics;
 using Minsk.CodeAnalysis.Binding;
 using Minsk.CodeAnalysis.Symbols;
 
+// 文件说明: 本文件定义了Evaluator，属于核心编译管线，负责协调词法、语法、语义以及执行/发射等阶段。
+// 关键信息: 这些类型提供诊断收集、求值或编译入口等通用能力。
+
 namespace Minsk.CodeAnalysis
 {
-    // TODO: Get rid of evaluator in favor of Emitter (see #113)
+    // TODO: 后续考虑使用 Emitter 取代解释执行器（详见 #113）。
+    // Evaluator 是解释执行阶段的核心，直接遍历绑定后的语句和表达式以得到运行结果。
     internal sealed class Evaluator
     {
         private readonly BoundProgram _program;
@@ -37,6 +41,7 @@ namespace Minsk.CodeAnalysis
             }
         }
 
+        // 解释执行入口：定位程序入口点（main 或脚本主体），并逐语句求值。
         public object? Evaluate()
         {
             var function = _program.MainFunction ?? _program.ScriptFunction;
@@ -47,6 +52,7 @@ namespace Minsk.CodeAnalysis
             return EvaluateStatement(body);
         }
 
+        // 执行块级语句，模拟控制流跳转并维护 label 索引，实现 goto 与条件跳转。
         private object? EvaluateStatement(BoundBlockStatement body)
         {
             var labelToIndex = new Dictionary<BoundLabel, int>();
@@ -117,6 +123,7 @@ namespace Minsk.CodeAnalysis
             _lastValue = EvaluateExpression(node.Expression);
         }
 
+        // 统一的表达式求值入口：若存在常量折叠结果则直接返回，否则根据绑定节点种类分发。
         private object? EvaluateExpression(BoundExpression node)
         {
             if (node.ConstantValue != null)

@@ -1,3 +1,6 @@
+// 文件说明: 本文件定义了TextLocation，属于文本处理模块，负责封装源代码文本与位置。
+// 关键信息: 支持词法分析和诊断定位所需的切片、行列信息。
+
 namespace Minsk.CodeAnalysis.Text
 {
     public struct TextLocation

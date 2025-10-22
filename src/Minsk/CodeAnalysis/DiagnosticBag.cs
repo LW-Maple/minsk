@@ -7,8 +7,13 @@ using Minsk.CodeAnalysis.Syntax;
 using Minsk.CodeAnalysis.Text;
 using Mono.Cecil;
 
+// 文件说明: 本文件定义了DiagnosticBag，属于核心编译管线，负责协调词法、语法、语义以及执行/发射等阶段。
+// 关键信息: 这些类型提供诊断收集、求值或编译入口等通用能力。
+
 namespace Minsk.CodeAnalysis
 {
+    // DiagnosticBag 用于在编译流程的各个阶段集中存储诊断信息，既可以累积错误也可以累积警告。
+    // 该容器保持插入顺序，便于最终输出时与源代码位置对应。
     internal sealed class DiagnosticBag : IEnumerable<Diagnostic>
     {
         private readonly List<Diagnostic> _diagnostics = new List<Diagnostic>();
@@ -22,12 +27,14 @@ namespace Minsk.CodeAnalysis
             _diagnostics.AddRange(diagnostics);
         }
 
+        // 统一创建并记录一条错误诊断。
         private void ReportError(TextLocation location, string message)
         {
             var diagnostic = Diagnostic.Error(location, message);
             _diagnostics.Add(diagnostic);
         }
 
+        // 统一创建并记录一条警告诊断。
         private void ReportWarning(TextLocation location, string message)
         {
             var diagnostic = Diagnostic.Warning(location, message);
@@ -245,7 +252,7 @@ namespace Minsk.CodeAnalysis
             {
                 case SyntaxKind.BlockStatement:
                     var firstStatement = ((BlockStatementSyntax)node).Statements.FirstOrDefault();
-                    // Report just for non empty blocks.
+                    // 仅在代码块非空时报告第一条语句的位置，避免重复信息。
                     if (firstStatement != null)
                         ReportUnreachableCode(firstStatement);
                     return;

@@ -9,6 +9,9 @@ using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Microsoft.CodeAnalysis.Text;
 
+// 文件说明: 本文件定义了SyntaxNodeGetChildrenGenerator，属于源码生成器模块，负责利用 Roslyn Source Generator 自动生成语法节点辅助代码。
+// 关键信息: 通过分析语法节点类型，产生 GetChildren 等辅助方法，减轻手写维护成本。
+
 namespace Minsk.Generators
 {
     [Generator]
@@ -20,7 +23,7 @@ namespace Minsk.Generators
 
         public void Execute(SourceGeneratorContext context)
         {
-#pragma warning disable IDE0063 // Use simple 'using' statement: we want to control when the 'using' varibales go out of scope
+#pragma warning disable IDE0063 // 使用显式 using 块以精确控制资源释放的时机
             SourceText sourceText;
 
             var compilation = (CSharpCompilation)context.Compilation;
@@ -97,10 +100,7 @@ namespace Minsk.Generators
             var hintName = "SyntaxNode_GetChildren.g.cs";
             context.AddSource(hintName, sourceText);
 
-            // HACK
-            //
-            // Make generator work in VS Code. See src\Directory.Build.props for
-            // details.
+            // 临时方案：为兼容 VS Code 的生成行为，详见 src\Directory.Build.props。
 
             var fileName = "SyntaxNode_GetChildren.g.cs";
             var syntaxNodeFilePath = syntaxNodeType.DeclaringSyntaxReferences.First().SyntaxTree.FilePath;
@@ -117,7 +117,7 @@ namespace Minsk.Generators
 
             using (var writer = new StreamWriter(filePath))
                 sourceText.Write(writer);
-#pragma warning restore IDE0063 // Use simple 'using' statement: we want to control when the variable goes out of scope
+#pragma warning restore IDE0063 // 恢复警告：此处同样需要显式 using 以控制作用域
         }
 
         private IReadOnlyList<INamedTypeSymbol> GetAllTypes(IAssemblySymbol symbol)

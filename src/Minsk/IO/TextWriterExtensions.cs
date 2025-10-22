@@ -8,6 +8,9 @@ using Minsk.CodeAnalysis;
 using Minsk.CodeAnalysis.Syntax;
 using Minsk.CodeAnalysis.Text;
 
+// 文件说明: 本文件定义了TextWriterExtensions，属于IO 工具模块，负责为核心库提供输入输出扩展。
+// 关键信息: 通过扩展方法增强 TextWriter 等类型，便于调试与结果展示。
+
 namespace Minsk.IO
 {
     public static class TextWriterExtensions
@@ -18,7 +21,7 @@ namespace Minsk.IO
                 return !Console.IsOutputRedirected;
 
             if (writer == Console.Error)
-                return !Console.IsErrorRedirected && !Console.IsOutputRedirected; // Color codes are always output to Console.Out
+                return !Console.IsErrorRedirected && !Console.IsOutputRedirected; // 控制台的颜色码总是输出到 Console.Out，此处确保仍可着色。
 
             if (writer is IndentedTextWriter iw && iw.InnerWriter.IsConsole())
                 return true;

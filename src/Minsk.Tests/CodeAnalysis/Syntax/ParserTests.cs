@@ -3,6 +3,9 @@ using System.Diagnostics;
 using Minsk.CodeAnalysis.Syntax;
 using Xunit;
 
+// 文件说明: 本文件定义了ParserTests，属于测试模块，负责验证编译器各阶段的行为与回归情况。
+// 关键信息: 包含针对语法、绑定、执行等方面的单元测试与辅助工具。
+
 namespace Minsk.Tests.CodeAnalysis.Syntax
 {
     public class ParserTests
@@ -23,11 +26,14 @@ namespace Minsk.Tests.CodeAnalysis.Syntax
 
             if (op1Precedence >= op2Precedence)
             {
-                //     op2
-                //    /   \
-                //   op1   c
-                //  /   \
-                // a     b
+                /*
+                 * 期望的语法树形状（op1 的优先级不低于 op2）:
+                 *     op2
+                 *    /   \
+                 *   op1   c
+                 *  /   \
+                 * a     b
+                 */
 
                 using (var e = new AssertingEnumerator(expression))
                 {
@@ -45,11 +51,14 @@ namespace Minsk.Tests.CodeAnalysis.Syntax
             }
             else
             {
-                //   op1
-                //  /   \
-                // a    op2
-                //     /   \
-                //    b     c
+                /*
+                 * 期望的语法树形状（op2 的优先级更高）:
+                 *   op1
+                 *  /   \
+                 * a    op2
+                 *     /   \
+                 *    b     c
+                 */
 
                 using (var e = new AssertingEnumerator(expression))
                 {
@@ -83,11 +92,14 @@ namespace Minsk.Tests.CodeAnalysis.Syntax
 
             if (unaryPrecedence >= binaryPrecedence)
             {
-                //   binary
-                //   /    \
-                // unary   b
-                //   |
-                //   a
+                /*
+                 * 期望的语法树形状（前缀一元运算优先级较高）:
+                 *   binary
+                 *   /    \
+                 * unary   b
+                 *   |
+                 *   a
+                 */
 
                 using (var e = new AssertingEnumerator(expression))
                 {
@@ -103,11 +115,14 @@ namespace Minsk.Tests.CodeAnalysis.Syntax
             }
             else
             {
-                //  unary
-                //    |
-                //  binary
-                //  /   \
-                // a     b
+                /*
+                 * 期望的语法树形状（后续的二元运算优先级更高）:
+                 *  unary
+                 *    |
+                 *  binary
+                 *  /   \
+                 * a     b
+                 */
 
                 using (var e = new AssertingEnumerator(expression))
                 {

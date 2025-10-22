@@ -1,6 +1,9 @@
 using System;
 using Minsk.CodeAnalysis.Symbols;
 
+// 文件说明: 本文件定义了ConstantFolding，属于语义绑定模块，负责根据语法树和作用域生成带有类型信息的绑定树。
+// 关键信息: 绑定节点附带符号与类型信息，是控制流降低与后端发射的输入。
+
 namespace Minsk.CodeAnalysis.Binding
 {
     internal static class ConstantFolding
@@ -32,8 +35,7 @@ namespace Minsk.CodeAnalysis.Binding
             var leftConstant = left.ConstantValue;
             var rightConstant = right.ConstantValue;
 
-            // Special case && and || because there are cases where only one
-            // side needs to be known.
+            // 对逻辑与和逻辑或做特殊处理，短路规则下只要一侧确定即可得到结果。
 
             if (op.Kind == BoundBinaryOperatorKind.LogicalAnd)
             {

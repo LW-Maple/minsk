@@ -7,6 +7,9 @@ using System.Reflection;
 using System.Text;
 using Minsk.IO;
 
+// 文件说明: 本文件定义了Repl、SubmissionView、MetaCommandAttribute、MetaCommand，属于交互式解释器，负责提供 Read-Eval-Print 循环，支持即时执行 Minsk 代码。
+// 关键信息: 包含语法高亮、历史记录等扩展能力，方便调试语言特性。
+
 namespace Minsk
 {
     internal abstract class Repl
@@ -430,7 +433,7 @@ namespace Minsk
 
         private void EvaluateMetaCommand(string input)
         {
-            // Parse arguments
+            // 解析元命令参数。
 
             var args = new List<string>();
             var inQuotes = false;

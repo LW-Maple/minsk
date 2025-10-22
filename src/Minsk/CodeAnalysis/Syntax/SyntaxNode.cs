@@ -4,6 +4,9 @@ using System.IO;
 using System.Linq;
 using Minsk.CodeAnalysis.Text;
 
+// 文件说明: 本文件定义了SyntaxNode，属于语法分析模块，负责执行词法/语法分析并构建语法相关结构。
+// 关键信息: 涵盖词法分析器、解析器以及各种语法节点，用于描述源代码的语法形态。
+
 namespace Minsk.CodeAnalysis.Syntax
 {
     public abstract class SyntaxNode
@@ -63,7 +66,7 @@ namespace Minsk.CodeAnalysis.Syntax
             if (this is SyntaxToken token)
                 return token;
 
-            // A syntax node should always contain at least 1 token.
+            // 语法节点至少应包含一个终结符令牌，这里沿子节点向下找到最后一个。
             return GetChildren().Last().GetLastToken();
         }
 

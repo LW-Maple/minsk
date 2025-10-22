@@ -11,8 +11,13 @@ using Mono.Cecil;
 using Mono.Cecil.Cil;
 using Mono.Cecil.Rocks;
 
+// 文件说明: 本文件定义了Emitter、as，属于IL 发射模块，负责使用 Mono.Cecil 生成目标程序集。
+// 关键信息: 负责解析引用、布局方法并发射 IL 指令。
+
 namespace Minsk.CodeAnalysis.Emit
 {
+    // Emitter 借助 Mono.Cecil 将绑定后的程序转换为 .NET IL，并写入目标程序集。
+    // 该类型负责解析引用、分配方法/变量槽位以及生成指令序列。
     internal sealed class Emitter
     {
         private DiagnosticBag _diagnostics = new DiagnosticBag();
@@ -40,7 +45,7 @@ namespace Minsk.CodeAnalysis.Emit
         private TypeDefinition _typeDefinition;
         private FieldDefinition? _randomFieldDefinition;
 
-        // TOOD: This constructor does too much. Resolution should be factored out.
+        // TODO: 该构造函数承担了过多职责，类型和方法的解析逻辑应拆分出去。
         private Emitter(string moduleName, string[] references)
         {
             var assemblies = new List<AssemblyDefinition>();
@@ -174,6 +179,7 @@ namespace Minsk.CodeAnalysis.Emit
             }
         }
 
+        // 对外入口：从绑定程序和引用信息生成目标程序集，若前期已有错误则直接返回。
         public static ImmutableArray<Diagnostic> Emit(BoundProgram program, string moduleName, string[] references, string outputPath)
         {
             if (program.Diagnostics.HasErrors())
@@ -183,6 +189,7 @@ namespace Minsk.CodeAnalysis.Emit
             return emitter.Emit(program, outputPath);
         }
 
+        // 实例级别的发射方法：在写出程序集前按顺序发射函数声明与函数体。
         public ImmutableArray<Diagnostic> Emit(BoundProgram program, string outputPath)
         {
             if (_diagnostics.Any())
@@ -411,7 +418,7 @@ namespace Minsk.CodeAnalysis.Emit
 
             if (node.Op.Kind == BoundUnaryOperatorKind.Identity)
             {
-                // Done
+                // 恒等运算无需额外指令，直接返回操作数即可。
             }
             else if (node.Op.Kind == BoundUnaryOperatorKind.LogicalNegation)
             {
@@ -434,7 +441,7 @@ namespace Minsk.CodeAnalysis.Emit
 
         private void EmitBinaryExpression(ILProcessor ilProcessor, BoundBinaryExpression node)
         {
-            // +(string, string)
+            // 针对字符串拼接（string + string）的情况优先走专用逻辑。
 
             if (node.Op.Kind == BoundBinaryOperatorKind.Addition)
             {
@@ -448,8 +455,7 @@ namespace Minsk.CodeAnalysis.Emit
             EmitExpression(ilProcessor, node.Left);
             EmitExpression(ilProcessor, node.Right);
 
-            // ==(any, any)
-            // ==(string, string)
+            // 处理任意类型与字符串类型的相等比较时，需要调用特定的运行时帮助方法。
 
             if (node.Op.Kind == BoundBinaryOperatorKind.Equals)
             {
@@ -461,8 +467,7 @@ namespace Minsk.CodeAnalysis.Emit
                 }
             }
 
-            // !=(any, any)
-            // !=(string, string)
+            // 处理任意类型或字符串类型的“不等于”比较，需要复用 Equals 的实现。
 
             if (node.Op.Kind == BoundBinaryOperatorKind.NotEquals)
             {
@@ -490,12 +495,12 @@ namespace Minsk.CodeAnalysis.Emit
                 case BoundBinaryOperatorKind.Division:
                     ilProcessor.Emit(OpCodes.Div);
                     break;
-                // TODO: Implement short-circuit evaluation #111
+                // TODO: 实现逻辑运算的短路求值（#111）。
                 case BoundBinaryOperatorKind.LogicalAnd:
                 case BoundBinaryOperatorKind.BitwiseAnd:
                     ilProcessor.Emit(OpCodes.And);
                     break;
-                // TODO: Implement short-circuit evaluation #111
+                // TODO: 实现逻辑运算的短路求值（#111）。
                 case BoundBinaryOperatorKind.LogicalOr:
                 case BoundBinaryOperatorKind.BitwiseOr:
                     ilProcessor.Emit(OpCodes.Or);
@@ -534,9 +539,9 @@ namespace Minsk.CodeAnalysis.Emit
 
         private void EmitStringConcatExpression(ILProcessor ilProcessor, BoundBinaryExpression node)
         {
-            // Flatten the expression tree to a sequence of nodes to concatenate, then fold consecutive constants in that sequence.
-            // This approach enables constant folding of non-sibling nodes, which cannot be done in the ConstantFolding class as it would require changing the tree.
-            // Example: folding b and c in ((a + b) + c) if they are constant.
+            // 将字符串拼接表达式扁平化为一个节点序列，并在序列中折叠连续的常量节点。
+            // 这种做法让非兄弟节点的常量也能合并，避免在 ConstantFolding 阶段修改语法树。
+            // 例如：若 ((a + b) + c) 中的 b、c 皆为常量，则此处会一次性合并。
 
             var nodes = FoldConstants(node.Syntax, Flatten(node)).ToList();
 
@@ -587,7 +592,7 @@ namespace Minsk.CodeAnalysis.Emit
                     break;
             }
 
-            // (a + b) + (c + d) --> [a, b, c, d]
+            // 示例：表达式 (a + b) + (c + d) 将被展开为序列 [a, b, c, d]。
             static IEnumerable<BoundExpression> Flatten(BoundExpression node)
             {
                 if (node is BoundBinaryExpression binaryExpression &&
@@ -610,7 +615,7 @@ namespace Minsk.CodeAnalysis.Emit
                 }
             }
 
-            // [a, "foo", "bar", b, ""] --> [a, "foobar", b]
+            // 示例：序列 [a, "foo", "bar", b, ""] 会被折叠为 [a, "foobar", b]。
             static IEnumerable<BoundExpression> FoldConstants(SyntaxNode syntax, IEnumerable<BoundExpression> nodes)
             {
                 StringBuilder? sb = null;
@@ -713,7 +718,7 @@ namespace Minsk.CodeAnalysis.Emit
 
             if (node.Type == TypeSymbol.Any)
             {
-                // Done
+                // 已完成转换，Any 类型不需要额外处理。
             }
             else if (node.Type == TypeSymbol.Bool)
             {
