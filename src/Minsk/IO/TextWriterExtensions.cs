@@ -21,7 +21,7 @@ namespace Minsk.IO
                 return !Console.IsOutputRedirected;
 
             if (writer == Console.Error)
-                return !Console.IsErrorRedirected && !Console.IsOutputRedirected; // Color codes are always output to Console.Out
+                return !Console.IsErrorRedirected && !Console.IsOutputRedirected; // 控制台的颜色码总是输出到 Console.Out，此处确保仍可着色。
 
             if (writer is IndentedTextWriter iw && iw.InnerWriter.IsConsole())
                 return true;

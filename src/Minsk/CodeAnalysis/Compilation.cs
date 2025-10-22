@@ -99,15 +99,17 @@ namespace Minsk.CodeAnalysis
 
             var program = GetProgram();
 
-            // var appPath = Environment.GetCommandLineArgs()[0];
-            // var appDirectory = Path.GetDirectoryName(appPath);
-            // var cfgPath = Path.Combine(appDirectory, "cfg.dot");
-            // var cfgStatement = !program.Statement.Statements.Any() && program.Functions.Any()
-            //                       ? program.Functions.Last().Value
-            //                       : program.Statement;
-            // var cfg = ControlFlowGraph.Create(cfgStatement);
-            // using (var streamWriter = new StreamWriter(cfgPath))
-            //     cfg.WriteTo(streamWriter);
+            /* 控制流图导出示例：
+             * var appPath = Environment.GetCommandLineArgs()[0];
+             * var appDirectory = Path.GetDirectoryName(appPath);
+             * var cfgPath = Path.Combine(appDirectory, "cfg.dot");
+             * var cfgStatement = !program.Statement.Statements.Any() && program.Functions.Any()
+             *                       ? program.Functions.Last().Value
+             *                       : program.Statement;
+             * var cfg = ControlFlowGraph.Create(cfgStatement);
+             * using (var streamWriter = new StreamWriter(cfgPath))
+             *     cfg.WriteTo(streamWriter);
+             */
 
             if (program.Diagnostics.HasErrors())
                 return new EvaluationResult(program.Diagnostics, null);

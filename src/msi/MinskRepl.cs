@@ -173,7 +173,7 @@ namespace Minsk
 
             var syntaxTree = SyntaxTree.Parse(text);
 
-            // Use Members because we need to exclude the EndOfFileToken.
+            // 这里使用 Members 集合，是为了排除末尾的 EndOfFileToken。
             var lastMember = syntaxTree.Root.Members.LastOrDefault();
             if (lastMember == null || lastMember.GetLastToken().IsMissing)
                 return false;

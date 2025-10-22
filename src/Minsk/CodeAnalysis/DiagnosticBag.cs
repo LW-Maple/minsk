@@ -252,7 +252,7 @@ namespace Minsk.CodeAnalysis
             {
                 case SyntaxKind.BlockStatement:
                     var firstStatement = ((BlockStatementSyntax)node).Statements.FirstOrDefault();
-                    // Report just for non empty blocks.
+                    // 仅在代码块非空时报告第一条语句的位置，避免重复信息。
                     if (firstStatement != null)
                         ReportUnreachableCode(firstStatement);
                     return;

@@ -433,7 +433,7 @@ namespace Minsk
 
         private void EvaluateMetaCommand(string input)
         {
-            // Parse arguments
+            // 解析元命令参数。
 
             var args = new List<string>();
             var inQuotes = false;

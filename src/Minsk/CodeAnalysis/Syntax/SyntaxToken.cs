@@ -50,9 +50,7 @@ namespace Minsk.CodeAnalysis.Syntax
             return Array.Empty<SyntaxNode>();
         }
 
-        /// <summary>
-        /// 当令牌由解析器自动插入、在源代码中不存在时，IsMissing 为 true。
-        /// </summary>
+        /// <summary>当令牌由解析器自动插入且源代码中不存在时，IsMissing 为 true。</summary>
         public bool IsMissing { get; }
     }
 }
