@@ -1,17 +1,20 @@
+// 文件说明: 本文件定义了SyntaxKind，属于语法分析模块，负责执行词法/语法分析并构建语法相关结构。
+// 关键信息: 涵盖词法分析器、解析器以及各种语法节点，用于描述源代码的语法形态。
+
 namespace Minsk.CodeAnalysis.Syntax
 {
     public enum SyntaxKind
     {
         BadToken,
 
-        // Trivia
+        // Trivia（行尾、注释等附加信息）
         SkippedTextTrivia,
         LineBreakTrivia,
         WhitespaceTrivia,
         SingleLineCommentTrivia,
         MultiLineCommentTrivia,
 
-        // Tokens
+        // Tokens（词法标记）
         EndOfFileToken,
         NumberToken,
         StringToken,
@@ -48,7 +51,7 @@ namespace Minsk.CodeAnalysis.Syntax
         CommaToken,
         IdentifierToken,
 
-        // Keywords
+        // Keywords（保留关键字）
         BreakKeyword,
         ContinueKeyword,
         ElseKeyword,
@@ -64,7 +67,7 @@ namespace Minsk.CodeAnalysis.Syntax
         WhileKeyword,
         DoKeyword,
 
-        // Nodes
+        // Nodes（语法节点类型）
         CompilationUnit,
         FunctionDeclaration,
         GlobalStatement,
@@ -72,7 +75,7 @@ namespace Minsk.CodeAnalysis.Syntax
         TypeClause,
         ElseClause,
 
-        // Statements
+        // Statements（语句类节点）
         BlockStatement,
         VariableDeclaration,
         IfStatement,
@@ -84,7 +87,7 @@ namespace Minsk.CodeAnalysis.Syntax
         ReturnStatement,
         ExpressionStatement,
 
-        // Expressions
+        // Expressions（表达式类节点）
         LiteralExpression,
         NameExpression,
         UnaryExpression,

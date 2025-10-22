@@ -3,8 +3,13 @@ using System.Collections.Generic;
 using System.Collections.Immutable;
 using Minsk.CodeAnalysis.Text;
 
+// 文件说明: 本文件定义了Parser，属于语法分析模块，负责执行词法/语法分析并构建语法相关结构。
+// 关键信息: 涵盖词法分析器、解析器以及各种语法节点，用于描述源代码的语法形态。
+
 namespace Minsk.CodeAnalysis.Syntax
 {
+    // 递归下降语法分析器：在词法分析器产生的令牌流上进行遍历，构造语法树节点并收集语法错误。
+    // 解析过程严格按照语言文法组织，遇到缺失或意外的令牌时会尝试恢复，以便继续分析剩余部分。
     internal sealed class Parser
     {
         private readonly DiagnosticBag _diagnostics = new DiagnosticBag();
@@ -81,6 +86,7 @@ namespace Minsk.CodeAnalysis.Syntax
             return current;
         }
 
+        // 匹配期望的令牌：如果当前令牌不符合预期，就记录诊断并返回合成的占位令牌，以保持解析流程继续。
         private SyntaxToken MatchToken(SyntaxKind kind)
         {
             if (Current.Kind == kind)
@@ -90,6 +96,7 @@ namespace Minsk.CodeAnalysis.Syntax
             return new SyntaxToken(_syntaxTree, kind, Current.Position, null, null, ImmutableArray<SyntaxTrivia>.Empty, ImmutableArray<SyntaxTrivia>.Empty);
         }
 
+        // 解析编译单元，构造顶层成员列表并消费文件结束标记。
         public CompilationUnitSyntax ParseCompilationUnit()
         {
             var members = ParseMembers();
@@ -97,6 +104,7 @@ namespace Minsk.CodeAnalysis.Syntax
             return new CompilationUnitSyntax(_syntaxTree, members, endOfFileToken);
         }
 
+        // 循环解析顶层成员；若遇到无法继续的令牌，会尝试跳过以避免陷入无限循环。
         private ImmutableArray<MemberSyntax> ParseMembers()
         {
             var members = ImmutableArray.CreateBuilder<MemberSyntax>();
@@ -108,13 +116,8 @@ namespace Minsk.CodeAnalysis.Syntax
                 var member = ParseMember();
                 members.Add(member);
 
-                // If ParseMember() did not consume any tokens,
-                // we need to skip the current token and continue
-                // in order to avoid an infinite loop.
-                //
-                // We don't need to report an error, because we'll
-                // already tried to parse an expression statement
-                // and reported one.
+                // 如果 ParseMember 没有消耗任何令牌，就手动跳过一个，避免卡在同一位置。
+                // 这里不需要额外报错，因为尝试解析语句的过程中已经产生相应的诊断信息。
                 if (Current == startToken)
                     NextToken();
             }
@@ -223,13 +226,8 @@ namespace Minsk.CodeAnalysis.Syntax
                 var statement = ParseStatement();
                 statements.Add(statement);
 
-                // If ParseStatement() did not consume any tokens,
-                // we need to skip the current token and continue
-                // in order to avoid an infinite loop.
-                //
-                // We don't need to report an error, because we'll
-                // already tried to parse an expression statement
-                // and reported one.
+                // 如果 ParseStatement 没有消耗任何令牌，就主动跳过当前令牌以避免死循环。
+                // 这里无需再次报告错误，因为此前尝试解析表达式语句时已经生成了诊断。
                 if (Current == startToken)
                     NextToken();
             }

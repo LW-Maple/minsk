@@ -9,6 +9,9 @@ using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Microsoft.CodeAnalysis.Text;
 
+// 文件说明: 本文件定义了SyntaxNodeGetChildrenGenerator，属于源码生成器模块，负责利用 Roslyn Source Generator 自动生成语法节点辅助代码。
+// 关键信息: 通过分析语法节点类型，产生 GetChildren 等辅助方法，减轻手写维护成本。
+
 namespace Minsk.Generators
 {
     [Generator]

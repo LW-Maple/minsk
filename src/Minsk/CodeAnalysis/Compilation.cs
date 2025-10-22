@@ -9,8 +9,13 @@ using Minsk.CodeAnalysis.Emit;
 using Minsk.CodeAnalysis.Symbols;
 using Minsk.CodeAnalysis.Syntax;
 
+// 文件说明: 本文件定义了Compilation，属于核心编译管线，负责协调词法、语法、语义以及执行/发射等阶段。
+// 关键信息: 这些类型提供诊断收集、求值或编译入口等通用能力。
+
 namespace Minsk.CodeAnalysis
 {
+    // Compilation 表示一次完整的编译上下文，负责串联语法树、绑定结果与最终的执行/发射流程。
+    // 对脚本模式提供增量编译支持，并缓存绑定后的全局作用域以便重复使用。
     public sealed class Compilation
     {
         private BoundGlobalScope? _globalScope;
@@ -53,6 +58,7 @@ namespace Minsk.CodeAnalysis
             }
         }
 
+        // 枚举当前编译上下文可见的所有符号，包括历史脚本与内置符号，并确保名称唯一。
         public IEnumerable<Symbol> GetSymbols()
         {
             var submission = this;
@@ -78,12 +84,14 @@ namespace Minsk.CodeAnalysis
             }
         }
 
+        // 绑定程序入口，构建可执行的中间表示。脚本模式下会关联前一个提交产生的程序。
         private BoundProgram GetProgram()
         {
             var previous = Previous == null ? null : Previous.GetProgram();
             return Binder.BindProgram(IsScript, previous, GlobalScope);
         }
 
+        // 对绑定结果进行求值：若存在诊断则立即返回，否则交由 Evaluator 执行并给出结果。
         public EvaluationResult Evaluate(Dictionary<VariableSymbol, object> variables)
         {
             if (GlobalScope.Diagnostics.Any())
@@ -110,6 +118,7 @@ namespace Minsk.CodeAnalysis
             return new EvaluationResult(program.Diagnostics, value);
         }
 
+        // 将语法树或函数体以调试形式输出，便于观察绑定和降低后的结构。
         public void EmitTree(TextWriter writer)
         {
             if (GlobalScope.MainFunction != null)
@@ -118,6 +127,7 @@ namespace Minsk.CodeAnalysis
                 EmitTree(GlobalScope.ScriptFunction, writer);
         }
 
+        // 指定函数符号后写出其绑定结果，包含函数签名与对应的语句树。
         public void EmitTree(FunctionSymbol symbol, TextWriter writer)
         {
             var program = GetProgram();
@@ -128,7 +138,7 @@ namespace Minsk.CodeAnalysis
             body.WriteTo(writer);
         }
 
-        // TODO: References should be part of the compilation, not arguments for Emit
+        // TODO: 后续应将引用程序集作为 Compilation 的组成部分，而不是 Emit 方法的参数。
         public ImmutableArray<Diagnostic> Emit(string moduleName, string[] references, string outputPath)
         {
             var parseDiagnostics = SyntaxTrees.SelectMany(st => st.Diagnostics);

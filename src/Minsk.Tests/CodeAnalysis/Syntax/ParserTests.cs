@@ -3,6 +3,9 @@ using System.Diagnostics;
 using Minsk.CodeAnalysis.Syntax;
 using Xunit;
 
+// 文件说明: 本文件定义了ParserTests，属于测试模块，负责验证编译器各阶段的行为与回归情况。
+// 关键信息: 包含针对语法、绑定、执行等方面的单元测试与辅助工具。
+
 namespace Minsk.Tests.CodeAnalysis.Syntax
 {
     public class ParserTests

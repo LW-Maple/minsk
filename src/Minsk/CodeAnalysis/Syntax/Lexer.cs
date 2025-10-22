@@ -4,8 +4,13 @@ using System.Text;
 using Minsk.CodeAnalysis.Symbols;
 using Minsk.CodeAnalysis.Text;
 
+// 文件说明: 本文件定义了Lexer，属于语法分析模块，负责执行词法/语法分析并构建语法相关结构。
+// 关键信息: 涵盖词法分析器、解析器以及各种语法节点，用于描述源代码的语法形态。
+
 namespace Minsk.CodeAnalysis.Syntax
 {
+    // 词法分析器负责遍历源代码文本，将字符流拆分为语法分析阶段使用的 SyntaxToken。
+    // 它还会生成前导和尾随的 Trivia 信息，并在发现不合法的片段时收集诊断，方便后续阶段报告准确的错误。
     internal sealed class Lexer
     {
         private readonly DiagnosticBag _diagnostics = new DiagnosticBag();
@@ -40,6 +45,7 @@ namespace Minsk.CodeAnalysis.Syntax
             return _text[index];
         }
 
+        // 词法扫描的主入口：返回当前位置的下一个 SyntaxToken，并附带前导与尾随 Trivia。
         public SyntaxToken Lex()
         {
             ReadTrivia(leading: true);
@@ -64,6 +70,7 @@ namespace Minsk.CodeAnalysis.Syntax
             return new SyntaxToken(_syntaxTree, tokenKind, tokenStart, tokenText, tokenValue, leadingTrivia, trailingTrivia);
         }
 
+        // 根据当前扫描阶段读取空白、换行或注释等 Trivia；在处理前导 Trivia 时遇到换行就提前停止。
         private void ReadTrivia(bool leading)
         {
             _triviaBuilder.Clear();
@@ -218,6 +225,7 @@ namespace Minsk.CodeAnalysis.Syntax
             _kind = SyntaxKind.MultiLineCommentTrivia;
         }
 
+        // 执行主词法分析逻辑，根据当前字符决定要生成的词法种类，并且在必要时推进读取位置。
         private void ReadToken()
         {
             _start = _position;
@@ -425,9 +433,10 @@ namespace Minsk.CodeAnalysis.Syntax
             }
         }
 
+        // 读取字符串字面量，支持重复双引号转义并在遇到非闭合情况时报错。
         private void ReadString()
         {
-            // Skip the current quote
+            // 跳过当前的开引号
             _position++;
 
             var sb = new StringBuilder();
@@ -468,6 +477,7 @@ namespace Minsk.CodeAnalysis.Syntax
             _value = sb.ToString();
         }
 
+        // 读取十进制整数常量，并在超出 int 范围或解析失败时上报诊断。
         private void ReadNumber()
         {
             while (char.IsDigit(Current))
@@ -486,6 +496,7 @@ namespace Minsk.CodeAnalysis.Syntax
             _kind = SyntaxKind.NumberToken;
         }
 
+        // 读取标识符或关键字，并根据文本决定词法种类。
         private void ReadIdentifierOrKeyword()
         {
             while (char.IsLetterOrDigit(Current) || Current == '_')

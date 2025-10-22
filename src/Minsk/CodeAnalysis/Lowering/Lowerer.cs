@@ -6,8 +6,13 @@ using Minsk.CodeAnalysis.Binding;
 using Minsk.CodeAnalysis.Symbols;
 using static Minsk.CodeAnalysis.Binding.BoundNodeFactory;
 
+// 文件说明: 本文件定义了Lowerer，属于控制流降低模块，负责将高级语法结构展开为显式跳转和基础语句。
+// 关键信息: 降低后的形式便于控制流分析和后端生成。
+
 namespace Minsk.CodeAnalysis.Lowering
 {
+    // Lowerer 负责将绑定树转换成更基础的控制流形式，为后续求值或发射阶段做准备。
+    // 它通过生成标签和显式的跳转语句，消除高级语法结构中的隐式控制流。
     internal sealed class Lowerer : BoundTreeRewriter
     {
         private int _labelCount;
@@ -87,14 +92,14 @@ namespace Minsk.CodeAnalysis.Lowering
         {
             if (node.ElseStatement == null)
             {
-                // if <condition>
-                //      <then>
+                // 原始形态:
+                // if <condition>（条件判断）
+                //      <then>（then 分支）
                 //
-                // ---->
-                //
-                // gotoFalse <condition> end
-                // <then>
-                // end:
+                // 降级后:
+                // gotoFalse <condition> end（条件为假时跳到 end 标签）
+                // <then>（执行 then 分支）
+                // end:（结束标签）
 
                 var endLabel = GenerateLabel();
                 var result = Block(
@@ -108,18 +113,18 @@ namespace Minsk.CodeAnalysis.Lowering
             }
             else
             {
-                // if <condition>
-                //      <then>
+                // 原始形态:
+                // if <condition>（条件判断）
+                //      <then>（then 分支）
                 // else
-                //      <else>
+                //      <else>（else 分支）
                 //
-                // ---->
-                //
-                // gotoFalse <condition> else
-                // <then>
-                // goto end
+                // 降级后:
+                // gotoFalse <condition> else（条件为假跳到 else 标签）
+                // <then>（执行 then 分支）
+                // goto end（then 分支结束后跳到 end）
                 // else:
-                // <else>
+                // <else>（执行 else 分支）
                 // end:
 
                 var elseLabel = GenerateLabel();
@@ -140,16 +145,16 @@ namespace Minsk.CodeAnalysis.Lowering
 
         protected override BoundStatement RewriteWhileStatement(BoundWhileStatement node)
         {
-            // while <condition>
-            //      <body>
+            // 原始形态:
+            // while <condition>（循环条件）
+            //      <body>（循环体）
             //
-            // ----->
-            //
-            // goto continue
+            // 降级后:
+            // goto continue（先跳到条件检查）
             // body:
-            // <body>
+            // <body>（执行循环体）
             // continue:
-            // gotoTrue <condition> body
+            // gotoTrue <condition> body（条件为真时回到循环体）
             // break:
 
             var bodyLabel = GenerateLabel();
@@ -168,16 +173,16 @@ namespace Minsk.CodeAnalysis.Lowering
 
         protected override BoundStatement RewriteDoWhileStatement(BoundDoWhileStatement node)
         {
+            // 原始形态:
             // do
-            //      <body>
-            // while <condition>
+            //      <body>（循环体）
+            // while <condition>（循环条件）
             //
-            // ----->
-            //
+            // 降级后:
             // body:
-            // <body>
+            // <body>（先执行一次循环体）
             // continue:
-            // gotoTrue <condition> body
+            // gotoTrue <condition> body（条件满足则继续循环）
             // break:
 
             var bodyLabel = GenerateLabel();
@@ -195,11 +200,11 @@ namespace Minsk.CodeAnalysis.Lowering
 
         protected override BoundStatement RewriteForStatement(BoundForStatement node)
         {
+            // 原始形态:
             // for <var> = <lower> to <upper>
             //      <body>
             //
-            // ---->
-            //
+            // 降级后:
             // {
             //      var <var> = <lower>
             //      let upperBound = <upper>
@@ -259,10 +264,10 @@ namespace Minsk.CodeAnalysis.Lowering
         {
             var newNode = (BoundCompoundAssignmentExpression) base.RewriteCompoundAssignmentExpression(node);
 
+            // 原始形态:
             // a <op>= b
             //
-            // ---->
-            //
+            // 降级后:
             // a = (a <op> b)
 
             var result = Assignment(

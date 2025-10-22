@@ -1,5 +1,8 @@
 using Minsk.CodeAnalysis.Binding;
 
+// 文件说明: 本文件定义了LocalVariableSymbol，属于符号系统模块，负责描述函数、变量、类型等编译期实体。
+// 关键信息: 符号对象在绑定阶段产生，并在整个编译流程中共享。
+
 namespace Minsk.CodeAnalysis.Symbols
 {
     public class LocalVariableSymbol : VariableSymbol

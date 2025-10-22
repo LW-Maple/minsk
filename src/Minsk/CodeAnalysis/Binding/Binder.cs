@@ -8,8 +8,13 @@ using Minsk.CodeAnalysis.Symbols;
 using Minsk.CodeAnalysis.Syntax;
 using Minsk.CodeAnalysis.Text;
 
+// 文件说明: 本文件定义了Binder，属于语义绑定模块，负责根据语法树和作用域生成带有类型信息的绑定树。
+// 关键信息: 绑定节点附带符号与类型信息，是控制流降低与后端发射的输入。
+
 namespace Minsk.CodeAnalysis.Binding
 {
+    // Binder 负责语义绑定阶段，将语法树转换为带有类型信息和控制流信息的绑定节点。
+    // 它维护作用域、循环栈等上下文信息，保证语言语义规则得到校验。
     internal sealed class Binder
     {
         private readonly DiagnosticBag _diagnostics = new DiagnosticBag();
@@ -59,7 +64,7 @@ namespace Minsk.CodeAnalysis.Binding
                 statements.Add(statement);
             }
 
-            // Check global statements
+            // 检查是否存在多个文件同时包含全局语句。
 
             var firstGlobalStatementPerSyntaxTree = syntaxTrees.Select(st => st.Root.Members.OfType<GlobalStatementSyntax>().FirstOrDefault())
                                                                 .Where(g => g != null)
@@ -71,7 +76,7 @@ namespace Minsk.CodeAnalysis.Binding
                     binder.Diagnostics.ReportOnlyOneFileCanHaveGlobalStatements(globalStatement.Location);
             }
 
-            // Check for main/script with global statements
+            // 在全局语句存在的情况下检查 main 或脚本入口的合法性。
 
             var functions = binder._scope.GetDeclaredFunctions();
 
@@ -456,13 +461,13 @@ namespace Minsk.CodeAnalysis.Binding
             {
                 if (_isScript)
                 {
-                    // Ignore because we allow both return with and without values.
+                    // 脚本模式允许返回语句可带值或不带值，这里保持兼容。
                     if (expression == null)
                         expression = new BoundLiteralExpression(syntax, "");
                 }
                 else if (expression != null)
                 {
-                    // Main does not support return values.
+                    // 顶层 main 不支持返回值，报告错误。
                     _diagnostics.ReportInvalidReturnWithValueInGlobalStatements(syntax.Expression!.Location);
                 }
             }
@@ -547,8 +552,7 @@ namespace Minsk.CodeAnalysis.Binding
             var name = syntax.IdentifierToken.Text;
             if (syntax.IdentifierToken.IsMissing)
             {
-                // This means the token was inserted by the parser. We already
-                // reported error so we can just return an error expression.
+                // 说明该标识符由解析器补全；相关错误已在语法阶段报告，这里直接返回错误表达式即可。
                 return new BoundErrorExpression(syntax);
             }
 

@@ -11,8 +11,13 @@ using Mono.Cecil;
 using Mono.Cecil.Cil;
 using Mono.Cecil.Rocks;
 
+// 文件说明: 本文件定义了Emitter、as，属于IL 发射模块，负责使用 Mono.Cecil 生成目标程序集。
+// 关键信息: 负责解析引用、布局方法并发射 IL 指令。
+
 namespace Minsk.CodeAnalysis.Emit
 {
+    // Emitter 借助 Mono.Cecil 将绑定后的程序转换为 .NET IL，并写入目标程序集。
+    // 该类型负责解析引用、分配方法/变量槽位以及生成指令序列。
     internal sealed class Emitter
     {
         private DiagnosticBag _diagnostics = new DiagnosticBag();
@@ -40,7 +45,7 @@ namespace Minsk.CodeAnalysis.Emit
         private TypeDefinition _typeDefinition;
         private FieldDefinition? _randomFieldDefinition;
 
-        // TOOD: This constructor does too much. Resolution should be factored out.
+        // TODO: 该构造函数承担了过多职责，类型和方法的解析逻辑应拆分出去。
         private Emitter(string moduleName, string[] references)
         {
             var assemblies = new List<AssemblyDefinition>();
@@ -174,6 +179,7 @@ namespace Minsk.CodeAnalysis.Emit
             }
         }
 
+        // 对外入口：从绑定程序和引用信息生成目标程序集，若前期已有错误则直接返回。
         public static ImmutableArray<Diagnostic> Emit(BoundProgram program, string moduleName, string[] references, string outputPath)
         {
             if (program.Diagnostics.HasErrors())
@@ -183,6 +189,7 @@ namespace Minsk.CodeAnalysis.Emit
             return emitter.Emit(program, outputPath);
         }
 
+        // 实例级别的发射方法：在写出程序集前按顺序发射函数声明与函数体。
         public ImmutableArray<Diagnostic> Emit(BoundProgram program, string outputPath)
         {
             if (_diagnostics.Any())
@@ -713,7 +720,7 @@ namespace Minsk.CodeAnalysis.Emit
 
             if (node.Type == TypeSymbol.Any)
             {
-                // Done
+                // 已完成转换，Any 类型不需要额外处理。
             }
             else if (node.Type == TypeSymbol.Bool)
             {

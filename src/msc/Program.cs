@@ -7,6 +7,9 @@ using Minsk.CodeAnalysis.Syntax;
 using Minsk.IO;
 using Mono.Options;
 
+// 文件说明: 本文件定义了Program，属于命令行编译器工具，负责提供命令行入口以编译 Minsk 源文件。
+// 关键信息: 负责解析命令行参数、加载引用并调用 Compilation 发射可执行文件。
+
 namespace Minsk
 {
     internal static class Program
